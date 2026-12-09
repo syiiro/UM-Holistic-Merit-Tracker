@@ -12,10 +12,12 @@ import java.nio.charset.StandardCharsets;
 
 import model.AcademicAchievement;
 import model.Admin;
+import model.AssessmentComponent;
 import model.ExternalCommunityEvent;
 import model.MeritEntry;
 import model.OfficialUMEvent;
 import model.Student;
+import model.SubjectRecord;
 import model.User;
 
 /**
@@ -27,6 +29,7 @@ import model.User;
 public class FileManager {
     public static final String USERS_FILE = "data/users.txt";
     public static final String MERIT_FILE = "data/merit.txt";
+    public static final String SUBJECTS_FILE = "data/subjects.txt";
 
     // ---------- helpers ----------
 
@@ -217,5 +220,108 @@ public class FileManager {
         return tag + "|" + clean(m.getId()) + "|" + clean(m.getStudentId()) + "|"
                 + clean(m.getTitle()) + "|" + clean(m.getDate()) + "|" + clean(m.getStatus()) + "|"
                 + clean(extra1) + "|" + clean(extra2);
+    }
+
+    // ---------- subjects (T07) ----------
+
+    /** Loads subjects.txt into out[]; returns how many were loaded. Bad lines are skipped. */
+    public static int loadSubjects(SubjectRecord[] out) {
+        ensureFileExists(SUBJECTS_FILE);
+        int count = 0;
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(new FileInputStream(SUBJECTS_FILE), StandardCharsets.UTF_8))) {
+            String line;
+            int lineNo = 0;
+            while ((line = br.readLine()) != null) {
+                lineNo++;
+                if (line.trim().isEmpty()) continue;
+                SubjectRecord s = parseSubject(line);
+                if (s == null) {
+                    System.err.println("[FileManager] Skipped malformed line " + lineNo + " in " + SUBJECTS_FILE);
+                    continue;
+                }
+                if (count >= out.length) {
+                    System.err.println("[FileManager] subjects array full; ignoring line " + lineNo + " onwards");
+                    break;
+                }
+                out[count++] = s;
+            }
+        } catch (IOException e) {
+            System.err.println("[FileManager] Cannot read " + SUBJECTS_FILE + ": " + e.getMessage());
+        }
+        return count;
+    }
+
+    /**
+     * Format: subjectId|studentId|semester|code|name|credits|components|scores
+     * components = name:weight;name:weight;...   scores = n;n;... (-1 = not scored yet)
+     * Returns null for anything malformed, including weights that do not sum to 100 (R6).
+     */
+    private static SubjectRecord parseSubject(String line) {
+        String[] p = line.split("\\|", -1);
+        if (p.length != 8) return null;
+        String id = p[0].trim();
+        String studentId = p[1].trim();
+        String code = p[3].trim();
+        String name = p[4].trim();
+        if (id.isEmpty() || studentId.isEmpty() || code.isEmpty() || name.isEmpty()) return null;
+
+        try {
+            int semester = Integer.parseInt(p[2].trim());
+            int credits = Integer.parseInt(p[5].trim());
+            if (semester < 1 || credits < 1) return null;
+
+            String[] comps = p[6].split(";", -1);
+            String[] scores = p[7].split(";", -1);
+            if (comps.length < 1 || comps.length > SubjectRecord.MAX_COMPONENTS) return null;
+            if (comps.length != scores.length) return null;
+
+            SubjectRecord s = new SubjectRecord(id, studentId, semester, code, name, credits);
+            int weightSum = 0;
+            for (int i = 0; i < comps.length; i++) {
+                String[] kv = comps[i].split(":", -1);
+                if (kv.length != 2) return null;
+                String compName = kv[0].trim();
+                int weight = Integer.parseInt(kv[1].trim());
+                double score = Double.parseDouble(scores[i].trim());
+                if (compName.isEmpty() || weight <= 0) return null;
+                if (score < 0 && score != -1) return null; // only -1 means "unscored"
+                if (score > weight) return null;           // R6: score must be within 0..weight
+                weightSum += weight;
+                s.addComponent(new AssessmentComponent(compName, weight, score));
+            }
+            if (weightSum != 100) return null;             // R6: weights must sum to 100
+            return s;
+        } catch (NumberFormatException e) {
+            return null; // semester / credits / weight / score was not a number
+        }
+    }
+
+    public static void saveSubjects(SubjectRecord[] arr, int count) {
+        ensureFileExists(SUBJECTS_FILE);
+        try (BufferedWriter bw = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(SUBJECTS_FILE), StandardCharsets.UTF_8))) {
+            for (int i = 0; i < count; i++) {
+                bw.write(serializeSubject(arr[i]) + "\n");
+            }
+        } catch (IOException e) {
+            System.err.println("[FileManager] Cannot write " + SUBJECTS_FILE + ": " + e.getMessage());
+        }
+    }
+
+    /** Turns one subject back into a line. ';' and ':' are stripped from component names. */
+    private static String serializeSubject(SubjectRecord s) {
+        String comps = "";
+        String scores = "";
+        for (int i = 0; i < s.getComponentCount(); i++) {
+            AssessmentComponent c = s.getComponentAt(i);
+            String compName = clean(c.getName()).replace(";", " ").replace(":", " ");
+            if (i > 0) { comps += ";"; scores += ";"; }
+            comps += compName + ":" + c.getWeight();
+            scores += c.isScored() ? formatHours(c.getScore()) : "-1"; // formatHours: 44.0 -> "44"
+        }
+        return clean(s.getId()) + "|" + clean(s.getStudentId()) + "|" + s.getSemester() + "|"
+                + clean(s.getCode()) + "|" + clean(s.getName()) + "|" + s.getCredits() + "|"
+                + comps + "|" + scores;
     }
 }

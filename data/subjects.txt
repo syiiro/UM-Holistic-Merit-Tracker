@@ -1,0 +1,2 @@
+SUB01|S001|2|WIA1002|Data Structure|3|Final:50;Midterm:20;Quiz:10;Tutorial:10;Attendance:10|44;15;8;9;10
+SUB02|S001|1|WIA1001|Introduction to Computing|4|Final:50;Midterm:20;Assignment:20;Quiz:10|38;14;16;7
