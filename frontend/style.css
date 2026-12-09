@@ -1,45 +1,554 @@
-:root{--blue:#1b3a6b;--gold:#c9a227;--bg:#f4f6fa;--card:#fff;--line:#dde3ee;--text:#1d2433;--muted:#6b7488;--ok:#1e8e3e;--bad:#c5221f;--warn:#b06000}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{background:var(--blue);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:3px solid var(--gold)}
-main{max-width:980px;margin:20px auto;padding:0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
-h2{margin:0 0 10px;font-size:18px;color:var(--blue)}
-.muted{color:var(--muted);font-size:13px}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
-input,select,textarea{width:100%;padding:8px 10px;margin-top:4px;border:1px solid var(--line);border-radius:6px;font:inherit;color:var(--text);background:#fff}
-textarea{min-height:60px;resize:vertical}
-button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
-button:hover{opacity:.9}
-button.ghost{background:transparent;border:1px solid #fff;padding:4px 10px}
-button.alt{background:var(--gold);color:#1d2433}
-button.red{background:var(--bad)}
-button.green{background:var(--ok)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tabs button{background:#fff;color:var(--blue);border:1px solid var(--line)}
-.tabs button.on{background:var(--blue);color:#fff}
-.login{max-width:380px;margin:60px auto}
-.chips button{background:#e9eef8;color:var(--blue);margin:0 6px 10px 0;padding:4px 10px;font-size:13px}
-.big{font-size:30px;font-weight:700;color:var(--blue)}
-.bar{height:12px;background:#e6eaf2;border-radius:6px;overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:var(--gold)}
-.cats{display:flex;gap:10px;flex-wrap:wrap}
-.cats div{flex:1;min-width:150px;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px}
-.cats b{display:block;font-size:20px;color:var(--blue)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:12px}
-.badge{padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
-.b-PENDING{background:#fff4d6;color:var(--warn)}
-.b-APPROVED{background:#e2f4e7;color:var(--ok)}
-.b-REJECTED{background:#fde7e6;color:var(--bad)}
-.chip{background:var(--gold);color:#1d2433;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
-.warn{background:#fff4d6;color:var(--warn);padding:6px 10px;border-radius:6px;margin-top:8px;font-size:13px}
-.ok{color:var(--ok);font-size:13px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.overlay{position:fixed;inset:0;background:rgba(20,28,45,.55);display:flex;align-items:center;justify-content:center;z-index:9}
-.overlay[hidden]{display:none}
-.modal{background:#fff;border-radius:12px;padding:22px;max-width:380px;width:90%;border-top:5px solid var(--bad)}
-.modal h3{margin:0 0 8px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --surface-soft: #f0f4f2;
+  --primary: #1f6f5b;       /* calm sage-emerald */
+  --primary-hover: #175747;
+  --primary-soft: #e6f2ef;
+  --accent: #e89b3c;        /* warm amber-gold highlight */
+  --accent-soft: #fef6ea;
+  --border: #e2e8e5;
+  --text: #18221f;
+  --muted: #62726d;
+  --ok: #1b7a56;
+  --ok-bg: #e3f5ed;
+  --bad: #c93b3b;
+  --bad-bg: #fdeaea;
+  --warn: #b46914;
+  --warn-bg: #fef3e2;
+  --shadow-xs: 0 1px 2px rgba(24, 34, 31, 0.04);
+  --shadow-sm: 0 4px 16px rgba(24, 34, 31, 0.05);
+  --shadow-md: 0 14px 32px rgba(24, 34, 31, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Top Navigation Bar ---------- */
+header {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header b {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header b::before {
+  content: "UM";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  letter-spacing: 0.04em;
+}
+
+#who {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 12px;
+}
+
+/* ---------- Main Container & Cards ---------- */
+main {
+  max-width: 980px;
+  margin: 28px auto;
+  padding: 0 20px 48px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Form Controls ---------- */
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px 13px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface-soft);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+/* ---------- Buttons ---------- */
+button {
+  background: var(--primary);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 17px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button.ghost {
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 13px;
+  font-size: 13px;
+}
+
+button.ghost:hover {
+  background: #e4ece8;
+}
+
+button.alt {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #cce3dd;
+}
+
+button.alt:hover {
+  background: #d7ebe5;
+}
+
+button.red {
+  background: var(--bad-bg);
+  color: var(--bad);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+button.red:hover {
+  background: #fbd9d9;
+}
+
+button.green {
+  background: var(--ok-bg);
+  color: var(--ok);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+button.green:hover {
+  background: #d1eee2;
+}
+
+/* ---------- Segmented Pill Tabs ---------- */
+.tabs {
+  display: inline-flex;
+  background: #e9efec;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.tabs button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.55);
+  transform: none;
+}
+
+.tabs button.on {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---------- Login Card ---------- */
+.login {
+  max-width: 410px;
+  margin: 72px auto;
+  padding: 30px 32px;
+  box-shadow: var(--shadow-md);
+}
+
+.login h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+.chips {
+  margin: 12px 0 18px;
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  border-radius: 10px;
+}
+
+.chips button {
+  background: #fff;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  margin: 4px 6px 0 0;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.chips button:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* ---------- Progress & Metric Tiles ---------- */
+.big {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.big.small {
+  font-size: 22px;
+}
+
+.bar {
+  height: 11px;
+  background: var(--surface-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 14px 0 8px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary) 0%, #3aa186 100%);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.cats div {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cats b {
+  display: block;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+/* ---------- AI Classifier & Advisor Boxes ---------- */
+#aiOut:not(:empty), #advOut:not(:empty) {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--primary-soft);
+  border: 1px solid #cde4dd;
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+#advOut ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+#advOut li {
+  margin-bottom: 6px;
+}
+
+/* ---------- Tables & Status Badges ---------- */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+th, td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  background: var(--surface-soft);
+}
+
+th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+tr:last-child td { border-bottom: 0; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.b-PENDING { background: var(--warn-bg); color: var(--warn); }
+.b-APPROVED { background: var(--ok-bg); color: var(--ok); }
+.b-REJECTED { background: var(--bad-bg); color: var(--bad); }
+
+.chip {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: #9a5b13;
+  border: 1px solid #f5dbb3;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.ok {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+/* ---------- Academic & CGPA Specifics (T08) ---------- */
+.wsum { font-weight: 700; font-size: 13.5px; margin-left: 6px; }
+.wsum.good { color: var(--ok); }
+.wsum.bad { color: var(--bad); }
+
+.comp { margin-bottom: 8px; flex-wrap: nowrap; }
+.comp .cn { flex: 2; margin-top: 0; }
+.comp .cw { flex: 1; margin-top: 0; }
+
+.subj td input { width: 105px; margin-top: 0; background: #fff; }
+.subj table { margin-top: 12px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- Modal Overlay ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 34, 31, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.overlay[hidden] { display: none; }
+
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 26px;
+  max-width: 400px;
+  width: 90%;
+  border-top: 5px solid var(--bad);
+  box-shadow: var(--shadow-md);
+}
+
+.modal h3 { margin: 0 0 8px; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  header { padding: 12px 16px; }
+}
+
+/* ---------- Siswamail / Google SSO Gateway & Overview Banner ---------- */
+.login { max-width: 440px; margin: 52px auto; }
+.login-head { margin-bottom: 18px; }
+.um-pill {
+  display: inline-block;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.sso-group { display: flex; flex-direction: column; gap: 10px; }
+.sso-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.sso-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+.sso-btn strong { display: block; font-size: 13.5px; color: var(--text); }
+.sso-btn small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+.sso-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.sso-icon.g { background: #fff; color: #1f6f5b; border: 1px solid var(--border); font-size: 14px; }
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 18px 0 14px;
+}
+.divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
+.divider span { padding: 0 10px; }
+
+.hero-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #ffffff 0%, var(--primary-soft) 100%);
+}
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.dot-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-bg);
+}
