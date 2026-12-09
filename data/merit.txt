@@ -1,0 +1,3 @@
+OFF|M001|S001|Faculty Orientation Week|2026-09-01|APPROVED|AJK|Faculty
+ACA|M003|S001|Dean's List Sem 1|2026-08-20|APPROVED|DeansList|Faculty
+EXT|M004|S001|T02 test entry|2026-12-01|PENDING|4|Test Org
