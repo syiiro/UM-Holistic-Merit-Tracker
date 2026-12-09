@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UM Holistic Merit Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top" hidden>
+    <b>UM Holistic Merit Tracker</b>
+    <span><span id="who"></span> <button id="logout" class="ghost">Log out</button></span>
+  </header>
+  <main id="app"></main>
+
+  <!-- Shared popup: every {"ok":false,"error":"..."} lands here -->
+  <div id="popup" class="overlay" hidden>
+    <div class="modal">
+      <h3>Oops, something needs fixing</h3>
+      <p id="popMsg"></p>
+      <button id="popClose">OK</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
