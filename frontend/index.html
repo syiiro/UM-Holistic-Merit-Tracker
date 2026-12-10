@@ -3,20 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UM Holistic Merit Tracker</title>
+  <title>UM Holistic Merit & Academic Portal</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header id="top" hidden>
-    <b>UM Holistic Merit Tracker</b>
-    <span><span id="who"></span> <button id="logout" class="ghost">Log out</button></span>
-  </header>
-  <main id="app"></main>
+  <div id="shell" class="shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-crest">UM</div>
+        <div class="brand-text">
+          <strong>Universiti Malaya</strong>
+          <small id="brandSub">Holistic Student Portal</small>
+        </div>
+        <button type="button" id="collapseBtn" class="collapse-btn" title="Minimize Sidebar">«</button>
+      </div>
+      <nav id="sideNav" class="side-nav"></nav>
+      <div class="side-footer">
+        <div class="user-card">
+          <div id="avatarInit" class="avatar">U</div>
+          <div class="user-meta">
+            <strong id="whoName">Student</strong>
+            <small id="whoRole">STUDENT</small>
+          </div>
+        </div>
+        <button id="logout" class="btn-logout" title="Log out"><span>⎋</span> <span class="nav-lbl">Log out</span></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle" class="page-title">Dashboard</h1>
+          <p id="pageSub" class="page-sub">Universiti Malaya · Holistic Co-Curricular & Academic Standing</p>
+        </div>
+        <div class="top-controls">
+          <div class="pref-wrap">
+            <button type="button" id="prefToggle" class="ctrl-pill">⚙ <span id="prefBtnLbl">Preferences</span> ▾</button>
+            <div id="prefMenu" class="pref-menu" hidden>
+              <div class="pref-sec">
+                <span class="pref-lbl" id="lblLang">Language</span>
+                <div class="pref-row">
+                  <button type="button" data-set-lang="en" class="pref-opt">English</button>
+                  <button type="button" data-set-lang="bm" class="pref-opt">Bahasa Melayu</button>
+                </div>
+              </div>
+              <div class="pref-sec">
+                <span class="pref-lbl" id="lblTheme">Appearance</span>
+                <div class="pref-row">
+                  <button type="button" data-set-theme="light" class="pref-opt">☀ Light</button>
+                  <button type="button" data-set-theme="dark" class="pref-opt">🌙 Dark</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main id="app" class="content"></main>
+    </div>
+  </div>
+
+  <!-- Guest / Login container -->
+  <div id="guestRoot" class="guest-root"></div>
 
   <!-- Shared popup: every {"ok":false,"error":"..."} lands here -->
   <div id="popup" class="overlay" hidden>
     <div class="modal">
-      <h3>Oops, something needs fixing</h3>
+      <h3 id="popTitle">Notice</h3>
       <p id="popMsg"></p>
       <button id="popClose">OK</button>
     </div>

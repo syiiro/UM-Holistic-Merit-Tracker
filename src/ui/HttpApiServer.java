@@ -12,11 +12,14 @@ import exception.UnauthorizedActionException;
 import model.AcademicAchievement;
 import model.ExternalCommunityEvent;
 import model.MeritEntry;
+import model.AssessmentComponent;
 import model.OfficialUMEvent;
+import model.SubjectRecord;
 import model.User;
 import service.AIService;
 import service.MeritManager;
 import service.MeritService;
+import service.SubjectManager;
 import service.UserManager;
 
 import java.io.File;
@@ -29,7 +32,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * HttpApiServer (T05) - zero-dependency HTTP bridge on localhost:8080.
+ * HttpApiServer (T05 + T08) - zero-dependency HTTP bridge on localhost:8080.
  * No collection classes are used anywhere in this file.
  */
 public class HttpApiServer implements HttpHandler {
@@ -40,6 +43,8 @@ public class HttpApiServer implements HttpHandler {
     private final UserManager userManager;
     private final MeritManager meritManager;
     private final MeritService meritService;
+    // T08: created here (loads subjects.txt) so Main.java does not need to change.
+    private final SubjectManager subjectManager = new SubjectManager();
 
     public HttpApiServer(UserManager userManager, MeritManager meritManager, MeritService meritService) {
         this.userManager = userManager;
@@ -134,6 +139,28 @@ public class HttpApiServer implements HttpHandler {
             if (!isGet) return errorJson("Use GET for /api/ai/advice");
             requireStudent(actor);
             return advice(actor);
+        }
+        if (path.equals("/api/subjects")) {
+            if (!isGet) return errorJson("Use GET for /api/subjects");
+            requireStudent(actor);
+            return subjectList(actor);
+        }
+        if (path.equals("/api/subjects/add")) {
+            if (!isPost) return errorJson("Use POST for /api/subjects/add");
+            requireStudent(actor);
+            addSubject(actor.getId(), p);
+            return "{\"ok\":true}";
+        }
+        if (path.equals("/api/subjects/score")) {
+            if (!isPost) return errorJson("Use POST for /api/subjects/score");
+            requireStudent(actor);
+            setSubjectScore(actor.getId(), p);
+            return "{\"ok\":true}";
+        }
+        if (path.equals("/api/cgpa")) {
+            if (!isGet) return errorJson("Use GET for /api/cgpa");
+            requireStudent(actor);
+            return cgpa(actor);
         }
         return errorJson("Unknown endpoint: " + path);
     }
@@ -254,6 +281,121 @@ public class HttpApiServer implements HttpHandler {
         }
         sb.append("],\"source\":").append(q(r.source));
         sb.append(",\"notice\":").append(q(r.notice)).append("}");
+        return sb.toString();
+    }
+
+    // ------------------------------------------------------------------
+    // T08: subjects, scores, GPA / CGPA
+    // ------------------------------------------------------------------
+
+    /** Builds a SubjectRecord from the form (components = "Final:50;Midterm:50") and lets
+     *  SubjectManager enforce R6 (weights sum to 100). */
+    private void addSubject(String studentId, String[] p)
+            throws InvalidEntryException, InvalidWeightageException {
+        int semester = parseWholeNumber(param(p, "semester"), "Semester");
+        int credits = parseWholeNumber(param(p, "credits"), "Credits");
+        SubjectRecord s = new SubjectRecord(subjectManager.nextId(), studentId, semester,
+                param(p, "code").trim(), param(p, "name").trim(), credits);
+
+        String raw = param(p, "components").trim();
+        String[] parts = raw.isEmpty() ? new String[0] : raw.split(";");
+        for (int i = 0; i < parts.length; i++) {
+            String[] kv = parts[i].split(":", -1);
+            if (kv.length != 2) {
+                throw new InvalidWeightageException("Each component needs a name and a weight.");
+            }
+            String compName = kv[0].trim();
+            int weight;
+            try {
+                weight = Integer.parseInt(kv[1].trim());
+            } catch (NumberFormatException e) {
+                throw new InvalidWeightageException(
+                        "Weight for '" + compName + "' must be a whole number.");
+            }
+            if (!s.addComponent(new AssessmentComponent(compName, weight, -1))) {
+                throw new InvalidWeightageException(
+                        "A subject can have at most " + SubjectRecord.MAX_COMPONENTS + " components.");
+            }
+        }
+        if (!subjectManager.add(s)) {
+            throw new InvalidEntryException("Subject storage is full.");
+        }
+    }
+
+    /** Enters or updates one score. Checks the subject belongs to the caller, then R6. */
+    private void setSubjectScore(String studentId, String[] p)
+            throws InvalidEntryException, InvalidWeightageException, UnauthorizedActionException {
+        String subjectId = param(p, "subjectId");
+        SubjectRecord s = subjectManager.findById(subjectId);
+        if (s == null) throw new InvalidEntryException("Unknown subject id: " + subjectId);
+        if (!s.getStudentId().equals(studentId)) {
+            throw new UnauthorizedActionException("You can only change scores of your own subjects.");
+        }
+        double score;
+        try {
+            score = Double.parseDouble(param(p, "score").trim());
+        } catch (NumberFormatException e) {
+            throw new InvalidWeightageException("Score must be a number.");
+        }
+        subjectManager.setScore(subjectId, param(p, "component"), score);
+    }
+
+    private static int parseWholeNumber(String raw, String label) throws InvalidEntryException {
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            throw new InvalidEntryException(label + " must be a whole number.");
+        }
+    }
+
+    private String subjectList(User actor) {
+        StringBuilder sb = new StringBuilder("{\"ok\":true,\"subjects\":[");
+        boolean first = true;
+        for (int i = 0; i < subjectManager.getCount(); i++) {
+            SubjectRecord s = subjectManager.getAt(i);
+            if (s == null || !s.getStudentId().equals(actor.getId())) continue;
+            if (!first) sb.append(",");
+            first = false;
+            sb.append("{\"id\":").append(q(s.getId()));
+            sb.append(",\"semester\":").append(s.getSemester());
+            sb.append(",\"code\":").append(q(s.getCode()));
+            sb.append(",\"name\":").append(q(s.getName()));
+            sb.append(",\"credits\":").append(s.getCredits());
+            sb.append(",\"total\":").append(SubjectManager.round2(s.getTotalMark()));
+            sb.append(",\"grade\":").append(q(s.getGrade()));
+            sb.append(",\"gradePoints\":").append(s.getGradePoints());
+            sb.append(",\"interpretation\":").append(q(s.getInterpretation()));
+            sb.append(",\"fullyScored\":").append(s.isFullyScored());
+            sb.append(",\"scoredCount\":").append(s.getScoredCount());
+            sb.append(",\"components\":[");
+            for (int j = 0; j < s.getComponentCount(); j++) {
+                AssessmentComponent c = s.getComponentAt(j);
+                if (j > 0) sb.append(",");
+                sb.append("{\"name\":").append(q(c.getName()));
+                sb.append(",\"weight\":").append(c.getWeight());
+                sb.append(",\"score\":").append(c.isScored() ? String.valueOf(c.getScore()) : "null");
+                sb.append("}");
+            }
+            sb.append("]}");
+        }
+        sb.append("]}");
+        return sb.toString();
+    }
+
+    private String cgpa(User actor) {
+        String sid = actor.getId();
+        int[] sems = subjectManager.getSemestersOf(sid);   // empty array for a fresher
+        StringBuilder sb = new StringBuilder("{\"ok\":true,\"semesters\":[");
+        for (int i = 0; i < sems.length; i++) {
+            double gpa = subjectManager.getSemesterGpa(sid, sems[i]);
+            if (i > 0) sb.append(",");
+            sb.append("{\"semester\":").append(sems[i]);
+            sb.append(",\"gpa\":").append(gpa < 0 ? "null" : String.valueOf(SubjectManager.round2(gpa)));
+            sb.append("}");
+        }
+        double cg = subjectManager.getCgpa(sid);
+        sb.append("],\"cgpa\":").append(cg < 0 ? "null" : String.valueOf(SubjectManager.round2(cg)));
+        sb.append(",\"countedCredits\":").append(subjectManager.getCountedCredits(sid)).append("}");
         return sb.toString();
     }
 
